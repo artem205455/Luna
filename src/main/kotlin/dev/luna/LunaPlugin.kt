@@ -42,7 +42,8 @@ class LunaPlugin : JavaPlugin() {
             .map { it.trim().lowercase(Locale.ROOT) }
             .filter { it.isNotEmpty() && it != "luna" }
             .distinct()
-        installChatCommandOverrides(activeFilter, chatCommands, log)
+        commandMap = server.commandMap
+        installChatCommandOverrides(activeFilter, chatCommands, log, 0)
 
         log.info("Luna enabled: server/console messages are hidden, /luna is ready.")
     }
@@ -52,14 +53,27 @@ class LunaPlugin : JavaPlugin() {
         filter = null
     }
 
-    private fun installChatCommandOverrides(activeFilter: ServerMessageFilter, labels: List<String>, log: Logger) {
-        val map = server.commandMap
+    /**
+     * Wraps the configured server chat commands (/say, /pac, ...) in the command map.
+     * Commands of plugins that enable later may not be registered yet, so the install
+     * is retried on the next ticks before giving up.
+     */
+    private fun installChatCommandOverrides(
+        activeFilter: ServerMessageFilter,
+        labels: List<String>,
+        log: Logger,
+        attempt: Int,
+    ) {
+        val map = commandMap ?: server.commandMap.also { commandMap = it }
         val known = map.knownCommands
-        commandMap = map
+        val missing = mutableListOf<String>()
         for (label in labels) {
+            if (overriddenCommands.containsKey(label)) {
+                continue
+            }
             val existing = known[label]
             if (existing == null || existing is ChatCommandOverride) {
-                log.info("Chat command /$label is not installed; it is not filtered.")
+                missing += label
                 continue
             }
             val override = ChatCommandOverride(label, activeFilter, log, existing)
@@ -67,6 +81,18 @@ class LunaPlugin : JavaPlugin() {
             known["luna:$label"] = override
             overriddenCommands[label] = existing to override
         }
+        if (missing.isEmpty()) {
+            return
+        }
+        if (attempt >= MAX_INSTALL_ATTEMPTS) {
+            for (label in missing) {
+                log.info("Chat command /$label is not installed; it is not filtered.")
+            }
+            return
+        }
+        server.scheduler.runTask(this, Runnable {
+            installChatCommandOverrides(activeFilter, missing, log, attempt + 1)
+        }, 1L)
     }
 
     private fun restoreChatCommandOverrides() {
@@ -83,5 +109,9 @@ class LunaPlugin : JavaPlugin() {
         }
         overriddenCommands.clear()
         commandMap = null
+    }
+
+    private companion object {
+        const val MAX_INSTALL_ATTEMPTS = 20
     }
 }
