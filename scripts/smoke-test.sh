@@ -58,7 +58,7 @@ import hashlib, json, sys, uuid
 
 name = "SmokeBot"
 raw = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode("utf-8")).digest())
-raw[6] = (raw[6] & 0x0F) | 0x20
+raw[6] = (raw[6] & 0x0F) | 0x30
 raw[8] = (raw[8] & 0x3F) | 0x80
 entry = [{"uuid": str(uuid.UUID(bytes=bytes(raw))), "name": name, "level": 4, "bypassesPlayerLimit": True}]
 with open(sys.argv[1], "w", encoding="utf-8") as handle:
@@ -226,6 +226,7 @@ check_bot_present "executed as server: version"
 check_bot_present "visible-from-luna"
 check_bot_present "visible-from-player-luna"
 check_bot_present "/luna cannot run /luna."
+check_bot_absent "Unknown or incomplete command"
 
 echo "==> What the server log shows"
 check_server_present "[Server] visible-from-luna"
