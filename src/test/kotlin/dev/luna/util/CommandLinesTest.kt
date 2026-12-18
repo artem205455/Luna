@@ -1,8 +1,6 @@
 package dev.luna.util
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CommandLinesTest {
@@ -23,17 +21,5 @@ class CommandLinesTest {
         assertEquals("", CommandLines.label("   "))
         assertEquals("", CommandLines.label("/"))
         assertEquals("", CommandLines.label(null))
-    }
-
-    @Test
-    fun lunaCommandIsDetected() {
-        assertTrue(CommandLines.isLunaCommand("luna"))
-        assertTrue(CommandLines.isLunaCommand("luna version"))
-        assertTrue(CommandLines.isLunaCommand("/luna say hi"))
-        assertTrue(CommandLines.isLunaCommand("luna:luna version"))
-        assertFalse(CommandLines.isLunaCommand("lunatic"))
-        assertFalse(CommandLines.isLunaCommand("say luna hi"))
-        assertFalse(CommandLines.isLunaCommand("minecraft:say hi"))
-        assertFalse(CommandLines.isLunaCommand(""))
     }
 }

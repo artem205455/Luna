@@ -52,7 +52,7 @@ motd=Luna CI smoke test
 enable-rcon=false
 PROPS
 
-# OP entry for the offline-mode bot so /luna is allowed for it.
+# OP entry for the offline-mode bot.
 python3 - "${SERVER_DIR}/ops.json" <<'PY'
 import hashlib, json, sys, uuid
 
@@ -146,9 +146,6 @@ console "probe-broadcast"
 console "say hidden-from-console"
 console "say Петрович гандон"
 console "pac pac-hidden-console"
-console "luna minecraft:say visible-from-luna"
-console "luna say hidden-from-luna"
-console "luna pac pac-hidden-from-luna"
 bot_say "/pac pac-hidden-player"
 echo "/warn SmokeBot" >&4
 sleep 0.7
@@ -162,11 +159,6 @@ bot_say "/ban Somebody"
 sleep 3
 bot_say "/probe-broadcast"
 bot_say "player-chat-test"
-bot_say "/luna version"
-bot_say "/luna minecraft:say visible-from-player-luna"
-bot_say "/luna luna version"
-sleep 3
-bot_say "/luna say hidden-from-player-luna"
 
 console "stop"
 wait "${SERVER_PID}" || true
@@ -216,12 +208,9 @@ check_server_absent() {
 echo "==> Server and console messages are hidden"
 check_bot_absent "[Server] hidden-from-console"
 check_bot_absent "Петрович"
-check_bot_absent "[Server] hidden-from-luna"
 check_bot_absent "[Server] hidden-after-window"
-check_bot_absent "[Server] hidden-from-player-luna"
 check_bot_absent "[Server] pac-hidden-console"
 check_bot_absent "[Server] pac-hidden-player"
-check_bot_absent "[Server] pac-hidden-from-luna"
 check_bot_absent "broadcast-should-be-hidden"
 
 echo "==> /ban, /mute, /warn keep their output"
@@ -230,18 +219,11 @@ check_bot_present "mute-output-visible"
 check_bot_present "ban-output-visible"
 check_bot_present "[Server] pac-during-warn"
 
-echo "==> Player chat and /luna"
+echo "==> Player chat is not touched"
 check_bot_present "player-chat-test"
-check_bot_present "executed as server: version"
-check_bot_present "[Server] visible-from-luna"
-check_bot_present "[Server] visible-from-player-luna"
-check_bot_present "/luna cannot run /luna."
-check_bot_absent "Unknown or incomplete command"
 
 echo "==> What the server log shows"
-check_server_present "[Server] visible-from-luna"
 check_server_present "Luna enabled: server/console messages are hidden"
-check_server_present "Paper version"
 check_server_absent "is not filtered"
 
 if [[ "${fail}" -ne 0 ]]; then

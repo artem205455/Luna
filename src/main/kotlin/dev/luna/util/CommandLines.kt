@@ -27,9 +27,4 @@ object CommandLines {
         val colon = label.indexOf(':')
         return if (colon >= 0) label.substring(colon + 1) else label
     }
-
-    /**
-     * True when the command line invokes the `/luna` command itself.
-     */
-    fun isLunaCommand(commandLine: String?): Boolean = label(commandLine) == "luna"
 }

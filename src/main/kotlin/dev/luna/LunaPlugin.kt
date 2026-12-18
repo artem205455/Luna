@@ -1,10 +1,8 @@
 package dev.luna
 
 import dev.luna.chat.ChatCommandOverride
-import dev.luna.command.LunaCommand
 import dev.luna.filter.ServerMessageFilter
 import dev.luna.listener.FilterListener
-import dev.luna.util.RecursionGuard
 import java.util.Locale
 import java.util.logging.Logger
 import org.bukkit.command.Command
@@ -30,22 +28,14 @@ class LunaPlugin : JavaPlugin() {
 
         server.pluginManager.registerEvents(FilterListener(activeFilter, log), this)
 
-        val luna = getCommand("luna")
-        if (luna == null) {
-            log.severe("Command /luna is missing from plugin.yml; disabling Luna.")
-            server.pluginManager.disablePlugin(this)
-            return
-        }
-        luna.setExecutor(LunaCommand(activeFilter, RecursionGuard(), log))
-
         val chatCommands = getConfig().getStringList("filtered-commands")
             .map { it.trim().lowercase(Locale.ROOT) }
-            .filter { it.isNotEmpty() && it != "luna" }
+            .filter { it.isNotEmpty() }
             .distinct()
         commandMap = server.commandMap
         installChatCommandOverrides(activeFilter, chatCommands, log, 0)
 
-        log.info("Luna enabled: server/console messages are hidden, /luna is ready.")
+        log.info("Luna enabled: server/console messages are hidden.")
     }
 
     override fun onDisable() {
