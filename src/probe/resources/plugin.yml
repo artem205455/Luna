@@ -13,6 +13,9 @@ commands:
   probe-broadcast:
     description: Probe command that broadcasts without any exception.
     permission: probe.use
+  pac:
+    description: Probe command that sends a server chat message to every player.
+    permission: probe.use
 permissions:
   probe.use:
     description: Allows the probe commands.

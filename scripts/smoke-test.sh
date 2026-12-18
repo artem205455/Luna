@@ -145,9 +145,15 @@ echo "==> Running smoke scenario"
 console "probe-broadcast"
 console "say hidden-from-console"
 console "say Петрович гандон"
+console "pac pac-hidden-console"
 console "luna minecraft:say visible-from-luna"
 console "luna say hidden-from-luna"
-bot_say "/warn SmokeBot"
+console "luna pac pac-hidden-from-luna"
+bot_say "/pac pac-hidden-player"
+echo "/warn SmokeBot" >&4
+sleep 0.7
+echo "/pac pac-during-warn" >&4
+sleep 2
 sleep 3
 console "say hidden-after-window"
 console "mute SmokeBot"
@@ -213,12 +219,16 @@ check_bot_absent "Петрович"
 check_bot_absent "[Server] hidden-from-luna"
 check_bot_absent "[Server] hidden-after-window"
 check_bot_absent "[Server] hidden-from-player-luna"
+check_bot_absent "[Server] pac-hidden-console"
+check_bot_absent "[Server] pac-hidden-player"
+check_bot_absent "[Server] pac-hidden-from-luna"
 check_bot_absent "broadcast-should-be-hidden"
 
 echo "==> /ban, /mute, /warn keep their output"
 check_bot_present "warn-output-visible"
 check_bot_present "mute-output-visible"
 check_bot_present "ban-output-visible"
+check_bot_present "[Server] pac-during-warn"
 
 echo "==> Player chat and /luna"
 check_bot_present "player-chat-test"
@@ -232,7 +242,7 @@ echo "==> What the server log shows"
 check_server_present "[Server] visible-from-luna"
 check_server_present "Luna enabled: server/console messages are hidden"
 check_server_present "Paper version"
-check_server_absent "Vanilla /say not found"
+check_server_absent "is not filtered"
 
 if [[ "${fail}" -ne 0 ]]; then
   echo "==> Smoke test failed; server log tail:"

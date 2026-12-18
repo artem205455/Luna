@@ -24,6 +24,15 @@ class ServerMessageFilterTest {
     }
 
     @Test
+    fun chatCommandOutputIsHiddenUntilExcused() {
+        assertTrue(filter.shouldHideChatCommand())
+        filter.openExcusedWindow()
+        assertFalse(filter.shouldHideChatCommand())
+        now.addAndGet(2_001L)
+        assertTrue(filter.shouldHideChatCommand())
+    }
+
+    @Test
     fun excusedWindowKeepsMessagesUntilItCloses() {
         filter.openExcusedWindow()
         assertFalse(filter.shouldHide(MessageOrigin.CONSOLE))

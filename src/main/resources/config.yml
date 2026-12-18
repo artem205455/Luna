@@ -9,6 +9,8 @@ excused-commands:
 # (broadcasts from punishment plugins and the like) stay visible.
 excused-window-ms: 2000
 
-# Hide vanilla /say output from the server/console by overriding the "say"
-# command. Player /say is always passed through to vanilla.
-filter-vanilla-say: true
+# Commands that send server chat ("[Server] ..."). Their output is hidden
+# unless an excused command is running. Add your console/server chat relay here.
+filtered-commands:
+  - say
+  - pac

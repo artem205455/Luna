@@ -33,6 +33,11 @@ class ServerMessageFilter(
     fun shouldHide(origin: MessageOrigin): Boolean = origin != MessageOrigin.PLAYER && !isExcused()
 
     /**
+     * Whether the output of a server chat command (`/say`, `/pac`) must be hidden.
+     */
+    fun shouldHideChatCommand(): Boolean = !isExcused()
+
+    /**
      * Whether the exception window opened by [openExcusedWindow] is still open.
      */
     fun isExcused(): Boolean = clock() <= excusedUntil.get()

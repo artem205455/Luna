@@ -1,10 +1,11 @@
 package dev.luna
 
-import dev.luna.chat.SayOverrideCommand
+import dev.luna.chat.ChatCommandOverride
 import dev.luna.command.LunaCommand
 import dev.luna.filter.ServerMessageFilter
 import dev.luna.listener.FilterListener
 import dev.luna.util.RecursionGuard
+import java.util.Locale
 import java.util.logging.Logger
 import org.bukkit.command.Command
 import org.bukkit.command.CommandMap
@@ -14,8 +15,7 @@ class LunaPlugin : JavaPlugin() {
 
     private var filter: ServerMessageFilter? = null
     private var commandMap: CommandMap? = null
-    private var vanillaSay: Command? = null
-    private var sayOverride: Command? = null
+    private val overriddenCommands = mutableMapOf<String, Pair<Command, Command>>()
 
     override fun onEnable() {
         saveDefaultConfig()
@@ -38,47 +38,50 @@ class LunaPlugin : JavaPlugin() {
         }
         luna.setExecutor(LunaCommand(activeFilter, RecursionGuard(), log))
 
-        if (config.getBoolean("filter-vanilla-say", true)) {
-            installSayOverride(activeFilter, log)
-        }
+        val chatCommands = getConfig().getStringList("filtered-commands")
+            .map { it.trim().lowercase(Locale.ROOT) }
+            .filter { it.isNotEmpty() && it != "luna" }
+            .distinct()
+        installChatCommandOverrides(activeFilter, chatCommands, log)
 
         log.info("Luna enabled: server/console messages are hidden, /luna is ready.")
     }
 
     override fun onDisable() {
-        restoreSayOverride()
+        restoreChatCommandOverrides()
         filter = null
     }
 
-    private fun installSayOverride(activeFilter: ServerMessageFilter, log: Logger) {
+    private fun installChatCommandOverrides(activeFilter: ServerMessageFilter, labels: List<String>, log: Logger) {
         val map = server.commandMap
         val known = map.knownCommands
-        val existing = known["say"]
-        if (existing == null || existing is SayOverrideCommand) {
-            log.warning("Vanilla /say not found; vanilla /say filtering is off.")
-            return
-        }
-        val override = SayOverrideCommand(activeFilter, log, existing)
         commandMap = map
-        vanillaSay = existing
-        sayOverride = override
-        known["say"] = override
-        known["luna:say"] = override
+        for (label in labels) {
+            val existing = known[label]
+            if (existing == null || existing is ChatCommandOverride) {
+                log.info("Chat command /$label is not installed; it is not filtered.")
+                continue
+            }
+            val override = ChatCommandOverride(label, activeFilter, log, existing)
+            known[label] = override
+            known["luna:$label"] = override
+            overriddenCommands[label] = existing to override
+        }
     }
 
-    private fun restoreSayOverride() {
+    private fun restoreChatCommandOverrides() {
         val map = commandMap ?: return
-        val original = vanillaSay ?: return
-        val override = sayOverride ?: return
         val known = map.knownCommands
-        if (known["say"] === override) {
-            known["say"] = original
+        for ((label, pair) in overriddenCommands) {
+            val (original, override) = pair
+            if (known[label] === override) {
+                known[label] = original
+            }
+            if (known["luna:$label"] === override) {
+                known.remove("luna:$label")
+            }
         }
-        if (known["luna:say"] === override) {
-            known.remove("luna:say")
-        }
+        overriddenCommands.clear()
         commandMap = null
-        vanillaSay = null
-        sayOverride = null
     }
 }
