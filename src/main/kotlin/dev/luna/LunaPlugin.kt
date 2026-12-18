@@ -90,7 +90,7 @@ class LunaPlugin : JavaPlugin() {
             }
             return
         }
-        server.scheduler.runTask(this, Runnable {
+        server.scheduler.runTaskLater(this, Runnable {
             installChatCommandOverrides(activeFilter, missing, log, attempt + 1)
         }, 1L)
     }
