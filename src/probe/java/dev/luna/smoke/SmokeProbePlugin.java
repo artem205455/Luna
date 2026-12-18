@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -41,7 +42,7 @@ public final class SmokeProbePlugin extends JavaPlugin {
     }
 
     private void registerBroadcastCommand(String name, String message) {
-        Command command = getCommand(name);
+        PluginCommand command = getCommand(name);
         if (command == null) {
             getLogger().warning("Command /" + name + " is missing from the probe plugin.yml");
             return;
