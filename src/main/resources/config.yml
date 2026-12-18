@@ -1,12 +1,34 @@
 # Commands whose output must stay visible even while server/console messages
 # are hidden. Matched by the first word of the command, case-insensitive.
+# Defaults cover the LiteBans punishment commands: /ban, /tempban, /banip,
+# /mute, /tempmute, /warn, /kick and the rest of that set.
 excused-commands:
   - ban
+  - tempban
+  - banip
+  - tempbanip
+  - unban
+  - unbanip
   - mute
+  - tempmute
+  - muteip
+  - tempmuteip
+  - unmute
+  - unmuteip
   - warn
+  - warnip
+  - kick
+  - history
+  - check
+  - checkban
+  - checkmute
+  - banlist
+  - alts
+  - dupeip
+  - note
 
 # Milliseconds after an excused command starts during which its messages
-# (broadcasts from punishment plugins and the like) stay visible.
+# (broadcasts from LiteBans and the like) stay visible.
 excused-window-ms: 2000
 
 # Commands used to write chat messages as the server, e.g. /pac. Their output
