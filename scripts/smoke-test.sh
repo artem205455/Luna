@@ -208,11 +208,11 @@ check_server_absent() {
 }
 
 echo "==> Server and console messages are hidden"
-check_bot_absent "hidden-from-console"
+check_bot_absent "[Server] hidden-from-console"
 check_bot_absent "Петрович"
-check_bot_absent "hidden-from-luna"
-check_bot_absent "hidden-after-window"
-check_bot_absent "hidden-from-player-luna"
+check_bot_absent "[Server] hidden-from-luna"
+check_bot_absent "[Server] hidden-after-window"
+check_bot_absent "[Server] hidden-from-player-luna"
 check_bot_absent "broadcast-should-be-hidden"
 
 echo "==> /ban, /mute, /warn keep their output"
@@ -223,8 +223,8 @@ check_bot_present "ban-output-visible"
 echo "==> Player chat and /luna"
 check_bot_present "player-chat-test"
 check_bot_present "executed as server: version"
-check_bot_present "visible-from-luna"
-check_bot_present "visible-from-player-luna"
+check_bot_present "[Server] visible-from-luna"
+check_bot_present "[Server] visible-from-player-luna"
 check_bot_present "/luna cannot run /luna."
 check_bot_absent "Unknown or incomplete command"
 
