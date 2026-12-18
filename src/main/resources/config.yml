@@ -1,0 +1,14 @@
+# Commands whose output must stay visible even while server/console messages
+# are hidden. Matched by the first word of the command, case-insensitive.
+excused-commands:
+  - ban
+  - mute
+  - warn
+
+# Milliseconds after an excused command starts during which its messages
+# (broadcasts from punishment plugins and the like) stay visible.
+excused-window-ms: 2000
+
+# Hide vanilla /say output from the server/console by overriding the "say"
+# command. Player /say is always passed through to vanilla.
+filter-vanilla-say: true

@@ -1,0 +1,15 @@
+name: LunaPlugin
+version: '${version}'
+main: dev.luna.LunaPlugin
+api-version: '1.21'
+description: Hides server and console chat messages and runs server commands through /luna.
+authors: [Luna]
+commands:
+  luna:
+    description: Runs a server command as the console
+    usage: /luna <command> [args...]
+    permission: luna.use
+permissions:
+  luna.use:
+    description: Allows using /luna
+    default: op
