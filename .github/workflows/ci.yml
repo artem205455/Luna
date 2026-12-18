@@ -24,9 +24,9 @@ jobs:
           gradle-version: '8.14'
 
       - name: Build and test
-        run: gradle build --no-daemon
+        run: gradle build probeJar --no-daemon
 
-      - name: Upload plugin jar
+      - name: Upload plugin jars
         uses: actions/upload-artifact@v4
         with:
           name: luna-plugin
@@ -34,7 +34,7 @@ jobs:
           if-no-files-found: error
 
   smoke:
-    name: Paper 1.21.11 smoke test
+    name: Paper 1.21.11 smoke test with a real client
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -47,11 +47,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Download plugin jar
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download plugin jars
         uses: actions/download-artifact@v4
         with:
           name: luna-plugin
           path: dist
 
+      - name: Install bot client
+        run: npm install --prefix smoke
+
       - name: Run smoke test on Paper 1.21.11
-        run: bash scripts/smoke-test.sh dist/*.jar
+        run: bash scripts/smoke-test.sh dist/Luna-Plugin-*.jar dist/LunaSmokeProbe.jar

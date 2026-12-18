@@ -4,3 +4,5 @@ run/
 server/
 *.iml
 .idea/
+smoke/node_modules/
+smoke/package-lock.json

@@ -1,0 +1,9 @@
+{
+  "name": "luna-smoke-bot",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mineflayer client used by the Luna CI smoke test",
+  "dependencies": {
+    "mineflayer": "4.39.1"
+  }
+}

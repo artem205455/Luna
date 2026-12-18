@@ -1,0 +1,19 @@
+name: LunaSmokeProbe
+version: '1.0'
+main: dev.luna.smoke.SmokeProbePlugin
+api-version: '1.21'
+description: Test-only probe for the Luna CI smoke test.
+commands:
+  mute:
+    description: Probe command that broadcasts inside the /mute exception.
+    permission: probe.use
+  warn:
+    description: Probe command that broadcasts inside the /warn exception.
+    permission: probe.use
+  probe-broadcast:
+    description: Probe command that broadcasts without any exception.
+    permission: probe.use
+permissions:
+  probe.use:
+    description: Allows the probe commands.
+    default: true
