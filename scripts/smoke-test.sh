@@ -71,11 +71,6 @@ java -Xms768M -Xmx1536M -jar paper.jar --nogui < console.in > server.log 2>&1 &
 SERVER_PID=$!
 exec 3> console.in
 
-mkfifo bot.in
-node "${BOT_SCRIPT}" "${BOT_CHAT_LOG}" < bot.in > bot.log 2>&1 &
-BOT_PID=$!
-exec 4> bot.in
-
 cleanup() {
   exec 3>&- 2>/dev/null || true
   exec 4>&- 2>/dev/null || true
@@ -105,10 +100,21 @@ if ! grep -q "Done (" server.log; then
   exit 1
 fi
 
+echo "==> Joining with the bot"
+mkfifo bot.in
+node "${BOT_SCRIPT}" "${BOT_CHAT_LOG}" < bot.in > bot.log 2>&1 &
+BOT_PID=$!
+exec 4> bot.in
+
 echo "==> Waiting for the bot to join"
 for _ in $(seq 1 120); do
   if grep -q "| SPAWNED" "${BOT_CHAT_LOG}" 2>/dev/null; then
     break
+  fi
+  if grep -q "ECONNREFUSED" bot.log 2>/dev/null; then
+    echo "Bot could not connect to the server" >&2
+    cat bot.log >&2
+    exit 1
   fi
   if ! kill -0 "${BOT_PID}" 2>/dev/null; then
     echo "Bot exited before spawning" >&2
